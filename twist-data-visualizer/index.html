@@ -1,0 +1,651 @@
+<!--
+  Author: Jimmy Wu (https://jimmyyhwu.github.io)
+  Date: February 2024
+
+  Note: Feel free to borrow the source code of this website, we just kindly ask that you link back to this page: https://droid-dataset.github.io/visualizer
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TWIST Data Visualizer</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+  <style>
+    #page-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+      z-index: 9999; /* Ensure it's on top */
+    }
+
+    .checkbox-container {
+      font-size: small;
+      margin-bottom: -0.75rem;
+    }
+
+    @media (min-width: 768px) {
+      #video-grid {
+        overflow-y: scroll; /* Always show the vertical scrollbar */
+        max-height: 90vh;
+      }
+    }
+
+    .video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: white; /* White text */
+      display: flex;
+      justify-content: center;
+      text-align: center;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+
+    .video-overlay:hover {
+      opacity: 1;
+    }
+
+    .logo {
+      max-height: 60px;
+      width: auto;
+      margin-right: 15px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 767px) {
+      .logo {
+        max-height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="page-overlay"></div>
+
+  <div class="container mt-3">
+    <div class="row align-items-center">
+      <h1 class="d-md-inline d-none mb-0">TWIST Data Visualizer</h1>
+      <h3 class="d-inline d-md-none mb-0">TWIST Data Visualizer</h3>
+      
+      <p class="d-md-inline d-none ml-3 mb-0">(Hover and click the text on video for Hugging Face link)</p>
+      <p class="d-inline d-md-none small mb-0 ml-2">(Hover and click the text on video for Hugging Face link)</p>
+      
+    </div>
+
+    <div class="row">
+      <div class="col-md-2 px-1 col-12">
+        <div class="mb-2" id="scene-checkbox-group">
+          <h5 class="mb-1">Scene Types</h5>
+
+          <div class="checkbox-container">
+            <label for="scene-all-checkbox">
+              <input type="checkbox" id="scene-all-checkbox" checked>
+              All (<span id="scene-all-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="scene-1">
+              <input type="checkbox" class="scene-checkbox" id="scene-1">
+              Industrial office (<span id="scene-1-count">0</span>)
+            </label>
+          </div>
+        
+          
+        </div>
+      
+        <div class="mb-2" id="object-checkbox-group">
+          <h5 class="mb-1">Object Types</h5>
+
+          <div class="checkbox-container">
+            <label for="object-all-checkbox">
+              <input type="checkbox" id="object-all-checkbox" checked>
+              All (<span id="object-all-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="object-1">
+              <input type="checkbox" class="object-checkbox" id="object-1">
+              Cup (<span id="object-1-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="object-2">
+              <input type="checkbox" class="object-checkbox" id="object-2">
+              Towel (<span id="object-2-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="object-3">
+              <input type="checkbox" class="object-checkbox" id="object-3">
+              Lego brick (<span id="object-3-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="object-4">
+              <input type="checkbox" class="object-checkbox" id="object-4">
+              T-shaped box (<span id="object-4-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="object-5">
+              <input type="checkbox" class="object-checkbox" id="object-5">
+              Football (<span id="object-5-count">0</span>)
+            </label>
+          </div>
+
+          <div class="checkbox-container">
+            <label for="object-6">
+              <input type="checkbox" class="object-checkbox" id="object-6">
+              Plush Toy (<span id="object-6-count">0</span>)
+            </label>
+          </div>
+        
+          
+        </div>
+      
+        <div class="mb-2" id="task-checkbox-group">
+          <h5 class="mb-1">Task Types</h5>
+
+          <div class="checkbox-container">
+            <label for="task-all-checkbox">
+              <input type="checkbox" id="task-all-checkbox" checked>
+              All (<span id="task-all-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="task-1">
+              <input type="checkbox" class="task-checkbox" id="task-1">
+              Pick & place (<span id="task-1-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="task-2">
+              <input type="checkbox" class="task-checkbox" id="task-2">
+              Fold (<span id="task-2-count">0</span>)
+            </label>
+          </div>
+        
+          <div class="checkbox-container">
+            <label for="task-3">
+              <input type="checkbox" class="task-checkbox" id="task-3">
+              Kick (<span id="task-3-count">0</span>)
+            </label>
+          </div>
+        
+        </div>
+      
+        <div class="mb-2 pr-5">
+          <p class="small mb-2" id="info-text"></p>
+          <button class="btn btn-outline-dark btn-sm" id="resample-button" style="display: none;">Resample</button>
+        </div>
+      </div>
+
+      <div class="col" id="video-grid">
+        <div class="row">
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        
+          <div class="col-md-3 p-1 d-flex">
+            <video class="border" autoplay loop muted playsinline width="100%" type="video/mp4"></video>
+            <div class="video-overlay p-3"><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script>
+    // Video metadata
+    const videos = [
+      JSON.parse('{"info": "yjze/0904_bidex", "num_demos": 12, "object_id": "object-1", "poster": "videos/0904_bidex.mp4", "scene_id": "scene-1", "src": "videos/0904_bidex.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/0904_bidex"}'),
+      JSON.parse('{"info": "yjze/0904_kickT", "num_demos": 21, "object_id": "object-4", "poster": "videos/0904_kickT.mp4", "scene_id": "scene-1", "src": "videos/0904_kickT.mp4", "task_id": "task-3", "link": "https://huggingface.co/datasets/yjze/0904_kickT"}'),
+      JSON.parse('{"info": "yjze/0904_kickT_v2", "num_demos": 6, "object_id": "object-4", "poster": "videos/0904_kickT_v2.mp4", "scene_id": "scene-1", "src": "videos/0904_kickT_v2.mp4", "task_id": "task-3", "link": "https://huggingface.co/datasets/yjze/0904_kickT_v2"}'),
+      JSON.parse('{"info": "yjze/0905_kickT_v3", "num_demos": 16, "object_id": "object-4", "poster": "videos/0905_kickT_v3.mp4", "scene_id": "scene-1", "src": "videos/0905_kickT_v3.mp4", "task_id": "task-3", "link": "https://huggingface.co/datasets/yjze/0905_kickT_v3"}'),
+      JSON.parse('{"info": "yjze/0906_bidex_v2", "num_demos": 10, "object_id": "object-1", "poster": "videos/0906_bidex_v2.mp4", "scene_id": "scene-1", "src": "videos/0906_bidex_v2.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/0906_bidex_v2"}'),
+      
+      JSON.parse('{"info": "yjze/0908_bidex_v4", "num_demos": 171, "object_id": "object-1", "poster": "videos/0908_bidex_v4.mp4", "scene_id": "scene-1", "src": "videos/0908_bidex_v4.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/0908_bidex_v4"}'),
+      JSON.parse('{"info": "yjze/0908_bidex_v5", "num_demos": 122, "object_id": "object-6", "poster": "videos/0908_bidex_v5.mp4", "scene_id": "scene-1", "src": "videos/0908_bidex_v5.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/0908_bidex_v5"}'),
+      JSON.parse('{"info": "yjze/1022_charlie_fold", "num_demos": 2, "object_id": "object-2", "poster": "videos/1022_charlie_fold.mp4", "scene_id": "scene-1", "src": "videos/1022_charlie_fold.mp4", "task_id": "task-2", "link": "https://huggingface.co/datasets/yjze/1022_charlie_fold"}'),
+      JSON.parse('{"info": "yjze/1022_charlie_pick_brick", "num_demos": 2, "object_id": "object-3", "poster": "videos/1022_charlie_pick_brick.mp4", "scene_id": "scene-1", "src": "videos/1022_charlie_pick_brick.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/1022_charlie_pick_brick"}'),
+      JSON.parse('{"info": "yjze/1027_charlie_pick_brick", "num_demos": 5, "object_id": "object-3", "poster": "videos/1027_charlie_pick_brick.mp4", "scene_id": "scene-1", "src": "videos/1027_charlie_pick_brick.mp4", "task_id": "task-1", "link": "https://huggingface.co/datasets/yjze/1027_charlie_pick_brick"}'),
+      JSON.parse('{"info": "yjze/1027_yanjie_football", "num_demos": 15, "object_id": "object-5", "poster": "videos/1027_yanjie_football.mp4", "scene_id": "scene-1", "src": "videos/1027_yanjie_football.mp4", "task_id": "task-3", "link": "https://huggingface.co/datasets/yjze/1027_yanjie_football"}'),
+     
+    ];
+
+    const filters = [
+      'scene',
+      'object',
+      'task',
+    ];
+
+    const maxVisibleVideos = 40;
+
+    // Cache references to DOM elements
+    const infoTextElement = document.getElementById('info-text');
+    const resampleButton = document.getElementById('resample-button');
+    const videoGrid = document.getElementById('video-grid');
+    const videoElements = document.querySelectorAll('video');
+    const videoOverlays = document.querySelectorAll('.video-overlay');
+    const videoOverlaySpans = document.querySelectorAll('.video-overlay span');
+
+    // Cache references to filter DOM elements
+    const filterElements = {};
+    filters.forEach(filter => {
+      const checkboxes = document.querySelectorAll(`.${filter}-checkbox`);
+      const checkboxLabels = {};
+      const checkboxCounts = {};
+      checkboxes.forEach(checkbox => {
+        checkboxLabels[checkbox.id] = document.querySelector(`label[for='${checkbox.id}']`);;
+        checkboxCounts[checkbox.id] = document.getElementById(`${checkbox.id}-count`);
+      });
+      const allCheckbox = document.getElementById(`${filter}-all-checkbox`);
+      const allCheckboxCount = document.getElementById(`${filter}-all-count`)
+      filterElements[filter] = { checkboxes, checkboxLabels, checkboxCounts, allCheckbox, allCheckboxCount };
+    });
+
+    // Function to perform Fisher-Yates shuffle algorithm
+    function fisherYatesShuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    // Generate array of indices for shuffling
+    const indices = Array.from({ length: videos.length }, (_, index) => index)
+    fisherYatesShuffle(indices)
+
+    // Create an IntersectionObserver to lazily load videos when they come into view
+    const lazyVideoObserver = new IntersectionObserver(function(entries, observer) {
+      entries.forEach(function(video) {
+        if (video.isIntersecting) {
+          video.target.load();
+          observer.unobserve(video.target);
+        }
+      });
+    });
+
+    // Function to get selected filters
+    function getSelectedValues(checkboxes) {
+      return Array.from(checkboxes).filter(filter => filter.checked).map(filter => filter.id);
+    }
+
+    // Function to filter videos based on selected filters
+    function filterVideos() {
+      // console.time('filterVideos');
+
+      // Stop all video observers
+      lazyVideoObserver.disconnect();
+
+      // Hide the video grid temporarily to facilitate batch-like editing of the DOM
+      videoGrid.style.display = 'none';
+
+      // Get selected values for each filter
+      const selectedValuesPerFilter = {};
+      filters.forEach(filter => {
+        selectedValuesPerFilter[filter] = new Set(getSelectedValues(filterElements[filter].checkboxes));
+      });
+
+      // Initialize object to keep track of remaining counts for each filter value
+      const remainingCounts = {};
+      filters.forEach(filter => {
+        remainingCounts[filter] = {};
+        filterElements[filter].checkboxes.forEach(checkbox => {
+          remainingCounts[filter][checkbox.id] = 0;
+          remainingCounts[filter]['all'] = 0;
+        });
+      });
+
+      // Iterate through shuffled videos and apply filters
+      let visibleCount = 0, totalCount = 0;
+      let video, matchStatusArray, selectedValues, filterIndex, filter;
+      for (let i = 0; i < indices.length; i++) { // Slow
+        video = videos[indices[i]];
+
+        // Generate match status array for each filter
+        matchStatusArray = [];
+        for (filterIndex = 0; filterIndex < filters.length; filterIndex++) {
+          filter = filters[filterIndex];
+          selectedValues = selectedValuesPerFilter[filters[filterIndex]];
+          matchStatusArray.push(selectedValues.size === 0 || selectedValues.has(video[`${filter}_id`]));
+        }
+
+        // Increment remaining counts applicable filter values
+        for (filterIndex = 0; filterIndex < filters.length; filterIndex++) {
+          // Ignoring current filter, check if all other filters match
+          filter = filters[filterIndex];
+          if (matchStatusArray.every((status, statusIndex) => statusIndex === filterIndex || status)) {
+            remainingCounts[filter][video[`${filter}_id`]]++;
+            remainingCounts[filter]['all']++;
+          }
+        }
+
+        // Show videos that match all filters
+        if (matchStatusArray.every(status => status)) {
+          if (visibleCount < maxVisibleVideos) {
+            // Set source and poster of the video element
+            videoElements[visibleCount].src = video.src;
+            videoElements[visibleCount].poster = video.poster;
+
+            // Make the video element visible
+            videoElements[visibleCount].style.display = '';
+
+            // Start observing the video element for lazy loading
+            lazyVideoObserver.observe(videoElements[visibleCount]);
+
+            // Update the video overlay with link
+            const infoText = video.info;
+            const linkUrl = video.link || video.src; // Use custom link if available, otherwise fallback to video src
+            const linkText = `<a href="${linkUrl}" target="_blank" style="color: white; text-decoration: underline;">${infoText}</a>`;
+            const demosLine = (video.num_demos !== undefined && video.num_demos !== null)
+              ? `<div style="margin-top: 0.25rem;">#Episodes: ${video.num_demos}</div>`
+              : '';
+            videoOverlaySpans[visibleCount].innerHTML = `<div>${linkText}</div>${demosLine}`;
+            videoOverlays[visibleCount].style.display = '';
+
+            visibleCount++;
+          }
+          totalCount++;
+        }
+      }
+
+      // Hide any unused video containers
+      for (let i = visibleCount; i < maxVisibleVideos; i++) {
+        videoElements[i].style.display = 'none';
+        videoElements[i].src = '';
+        videoElements[i].poster = '';
+        videoOverlaySpans[i].innerHTML = '';
+        videoOverlays[i].style.display = 'none';
+      }
+
+      // Reveal the video grid after applying DOM edits
+      videoGrid.style.display = '';
+
+      // Update checkbox labels to show remaining counts
+      filters.forEach(filter => {
+        filterElements[filter].checkboxes.forEach(checkbox => {
+          const label = filterElements[filter].checkboxLabels[checkbox.id];
+          const count = remainingCounts[filter][checkbox.id];
+          filterElements[filter].checkboxCounts[checkbox.id].textContent = count;
+          if (count === 0) {
+            checkbox.disabled = true;
+            label.classList.add('text-muted');
+          } else {
+            checkbox.disabled = false;
+            label.classList.remove('text-muted');
+          }
+        });
+        filterElements[filter].allCheckboxCount.textContent = remainingCounts[filter]['all'];
+      });
+
+      // Update info text and button visibility
+      if (visibleCount === totalCount) {
+        infoTextElement.textContent = `Showing ${totalCount} matches`
+        resampleButton.style.display = 'none';
+      } else {
+        infoTextElement.textContent = `Showing ${visibleCount} matches randomly sampled from ${totalCount} total matches`
+        resampleButton.style.display = '';
+      }
+
+      // Reshuffle indices
+      fisherYatesShuffle(indices);
+
+      // console.timeEnd('filterVideos');
+    }
+
+    // Function to set up listener for each group of checkboxes
+    function setupCheckboxGroupListener(checkboxGroupId, checkboxes, allCheckbox) {
+      document.getElementById(checkboxGroupId).addEventListener('change', function(event) {
+        // console.time('checkboxGroupEventListener');
+        if (event.target === allCheckbox) {
+          const noneSelected = Array.from(checkboxes).every(checkbox => !checkbox.checked);
+          if (noneSelected) allCheckbox.checked = true;
+
+          if (allCheckbox.checked) {
+            for (const checkbox of checkboxes) {
+              checkbox.checked = false;
+            }
+          }
+          filterVideos();
+        } else if (event.target.type === 'checkbox') {
+          const anySelected = getSelectedValues(checkboxes).length > 0;
+          allCheckbox.checked = !anySelected;
+          filterVideos();
+        }
+        // console.timeEnd('checkboxGroupEventListener');
+      });
+    }
+
+    // Set up event listener for checkbox group
+    filters.forEach(filter => {
+      const { checkboxes, allCheckbox } = filterElements[filter];
+      setupCheckboxGroupListener(`${filter}-checkbox-group`, checkboxes, allCheckbox);
+    });
+
+    // Add a click event listener to the "Resample" button
+    resampleButton.addEventListener('click', filterVideos);
+
+    // Initial filtering of videos
+    filterVideos();
+
+    // Hide page overlay used for preventing user interaction until DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('page-overlay').style.display = 'none';
+    });
+  </script>
+</body>
+</html>

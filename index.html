@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" class="has-navbar-fixed-top">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWIST Data</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="./logo.png">
+    <link rel="shortcut icon" type="image/png" href="./logo.png">
+    <link rel="apple-touch-icon" href="./logo.png">
+
+    <!-- Bulma CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.3/css/bulma.min.css">
+
+    <!-- Highlight.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./index.css">
+
+    <!-- and it's easy to individually load additional languages -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <script>hljs.highlightAll();</script>
+    <script>
+        let rows = [
+            // ManipForce
+            {
+                "Project": "TWIST2: Scalable, Portable, and Holistic Humanoid Data Collection System",
+                "Project Link": "https://yanjieze.com/TWIST2",
+                "contact": "yanjieze@stanford.edu",
+                "license": "MIT License",
+                "citation": `@article{ze2025twist2,
+  title={TWIST2: Scalable, Portable, and Holistic Humanoid Data Collection System},
+  author={Ze, Yanjie and Zhao, Siheng and Wang, Weizhuo and Kanazawa, Angjoo and Duan, Rocky and Abbeel, Pieter and Shi, Guanya and Wu, Jiajun and Liu, C. Karen},
+  journal={arXiv preprint arXiv:2509.XXXX}, 
+  year={2025}
+}`,
+                "task": "Bidexterous Manipulation",
+                "data_links": {
+                    "Hugging Face 1": "https://huggingface.co/datasets/yjze/0904_bidex",
+                    "Hugging Face 2": "https://huggingface.co/datasets/yjze/0906_bidex_v2",
+                    "Hugging Face 3": "https://huggingface.co/datasets/yjze/0908_bidex_v4",
+                    "Hugging Face 4": "https://huggingface.co/datasets/yjze/0908_bidex_v5"
+                },
+                "obs": ["Stereo Image", "Last Action"],
+                "actions": ["Base", "Body", "Hand", "Neck"],
+                "n_demos": 200,
+                "n_envs": 1,
+                "notes": "All tasks collected in the same real-world setup."
+            },
+            {
+                "task": "Kick-T",
+                "data_links": {
+                    "Hugging Face 1": "https://huggingface.co/datasets/yjze/0904_kickT",
+                    "Hugging Face 2": "https://huggingface.co/datasets/yjze/0904_kickT_v2",
+                    "Hugging Face 3": "https://huggingface.co/datasets/yjze/0905_kickT_v3"
+                },
+                "obs": ["Stereo Image", "Last Action"],
+                "actions": ["Base", "Body", "Hand", "Neck"],
+                "n_demos": 50,
+                "n_envs": 1
+            },
+            {
+                "task": "Fold Towel",
+                "data_links": {
+                    "Hugging Face": "https://huggingface.co/datasets/yjze/1022_charlie_fold"
+                },
+                "obs": ["Stereo Image", "Last Action"],
+                "actions": ["Base", "Body", "Hand", "Neck"],
+                "n_demos": 2,
+                "n_envs": 1
+            },
+            {
+                "task": "Pick Brick from Ground",
+                "data_links": {
+                    "Hugging Face": "https://huggingface.co/datasets/yjze/1022_charlie_pick_brick"
+                },
+                "obs": ["Stereo Image", "Last Action"],
+                "actions": ["Base", "Body", "Hand", "Neck"],
+                "n_demos": 5,
+                "n_envs": 1
+            }
+
+        ];
+
+        function generateTable(data) {
+            let tableBody = document.querySelector("table tbody");
+            tableBody.innerHTML = ""; // Clear existing content
+
+            data.forEach((row) => {
+                let tr = document.createElement("tr");
+
+                // Project Name
+                if (row["Project"]) {
+                    let projectName = document.createElement("td");
+                    let projectLink = document.createElement("a");
+                    projectLink.href = row["Project Link"] || "#";
+                    projectLink.textContent = row["Project"];
+                    projectName.appendChild(projectLink);
+                    tr.appendChild(projectName);
+                } else {
+                    tr.appendChild(document.createElement("td"));
+                }
+
+                // Contact
+                let contact = document.createElement("td");
+                if (row["contact"]) {
+                    // if is an array, then create multiple links
+                    if (Array.isArray(row["contact"])) {
+                        row["contact"].forEach(contactEmail => {
+                            let contactLink = document.createElement("a");
+                            contactLink.href = `mailto:${contactEmail}`;
+                            contactLink.textContent = contactEmail;
+                            contact.appendChild(contactLink);
+                            contact.appendChild(document.createElement("br"));
+                        });
+                    } else {
+                        let contactLink = document.createElement("a");
+                        contactLink.href = `mailto:${row["contact"]}`;
+                        contactLink.textContent = row["contact"];
+                        contact.appendChild(contactLink);
+                    }
+                }
+                tr.appendChild(contact);
+
+                // Task Name
+                let taskName = document.createElement("td");
+                taskName.textContent = row["task"];
+                tr.appendChild(taskName);
+
+                // Data Links
+                let dataLinks = document.createElement("td");
+                for (let format in row["data_links"]) {
+                    let link = document.createElement("a");
+                    link.href = row["data_links"][format];
+                    link.textContent = format;
+                    link.style.marginRight = "10px";
+                    dataLinks.appendChild(link);
+                }
+                tr.appendChild(dataLinks);
+
+                // Observations
+                let obs = document.createElement("td");
+                let obsTags = row["obs"].map(obsItem => {
+                    let span = document.createElement("span");
+                    span.classList.add("tag", "is-normal");
+                    if (obsItem.toLowerCase().includes("image")) {
+                        span.classList.add("is-primary");
+                    } else if (obsItem.toLowerCase().includes("proprio")) {
+                        span.classList.add("is-info");
+                    } else if (obsItem.toLowerCase().includes("bimanual")) {
+                        span.classList.add("is-success");
+                    } else if (obsItem.toLowerCase().includes("audio") || obsItem.toLowerCase().includes("tactile") || obsItem.toLowerCase().includes("force/torque") || obsItem.toLowerCase().includes("force/torque")) {
+                        span.classList.add("is-danger");
+                    } else if (obsItem.toLowerCase().includes("last action") || obsItem.toLowerCase().includes("action")) {
+                        span.classList.add("is-info");
+                    }
+                    else if (obsItem.toLowerCase().includes("action") || obsItem.toLowerCase().includes("action")) {
+                        span.classList.add("is-info");
+                    }
+                    span.textContent = obsItem;
+                    return span;
+                });
+                obsTags.forEach(tag => obs.appendChild(tag));
+                tr.appendChild(obs);
+
+                // Actions
+                let actions = document.createElement("td");
+                let actionTags = row["actions"].map(actionItem => {
+                    let span = document.createElement("span");
+                    span.classList.add("tag", "is-normal");
+                    if (actionItem.toLowerCase() === "base") {
+                        span.classList.add("is-primary", "is-light");
+                    } else if (actionItem.toLowerCase() === "body") {
+                        span.classList.add("is-link", "is-light");
+                    } else if (actionItem.toLowerCase() === "hand") {
+                        span.classList.add("is-success", "is-light");
+                    }
+                    else if (actionItem.toLowerCase() === "neck") {
+                        span.classList.add("is-danger", "is-light");
+                    }
+                    span.textContent = actionItem;
+                    return span;
+                });
+                actionTags.forEach(tag => actions.appendChild(tag));
+                tr.appendChild(actions);
+
+                // Number of Demonstrations
+                let demos = document.createElement("td");
+                demos.textContent = row["n_demos"];
+                tr.appendChild(demos);
+
+                // License
+                let license = document.createElement("td");
+                license.textContent = row["license"];
+                tr.appendChild(license);
+
+                // Notes
+                let note = document.createElement("td");
+                if (row["notes"]) {
+                    note.innerHTML = row["notes"];
+                }
+                tr.appendChild(note);
+
+                // Citation
+                let citation = document.createElement("td");
+                if (row["citation"]) {
+                    let citationPre = document.createElement("pre");
+                    citationPre.style.maxWidth = "400px";
+                    citationPre.style.overflowX = "auto";
+                    let citationCode = document.createElement("code");
+                    citationCode.textContent = row["citation"];
+                    citationPre.appendChild(citationCode);
+                    citation.appendChild(citationPre);
+                }
+                tr.appendChild(citation);
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+
+        // Call the function after DOM has loaded
+        document.addEventListener('DOMContentLoaded', function () {
+            generateTable(rows);
+        });
+
+    </script>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar is-transparent is-fixed-top" role="navigation" aria-label="main navigation">
+        <div class="navbar-brand">
+            <!-- Logo Placeholder -->
+            <a class="navbar-item" href="https://twist-data.github.io/">
+                <img src="./logo.png" alt="Logo" style="max-height: 4rem;"> <!-- Replace with your logo -->
+                <span class="is-size-4 has-text-weight-bold">TWIST Data</span>
+            </a>
+        </div>
+
+        <div id="navbarBasicExample" class="navbar-menu">
+            <div class="navbar-start is-hidden-touch"> <!-- Hidden on mobile -->
+                <a class="navbar-item" href="#principles">
+                    Principles
+                </a>
+
+                <a class="navbar-item" href="#visualizer">
+                    Visualizer
+                </a>
+
+                <a class="navbar-item" href="#datasets">
+                    Datasets
+                </a>
+
+                <a class="navbar-item" href="#data-format">
+                    Data Format
+                </a>
+            </div>
+
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <div class="buttons">
+                        <a class="button is-light" href="#list-your-data">
+                            List Your Data
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero is-link is-fullheight video"
+        style="overflow: hidden; position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+        <div class="hero-video" style="height: 100%; width: 177.77777778vh; min-width: 100%;min-height: 56.25vw;">
+            <video playsinline autoplay muted loop>
+                <source src="videos/cloth_src2_4x_short.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="overlay"></div>
+
+
+
+        <div class="hero-body">
+            <div class="container has-text-centered">
+                <h1 class="title is-1 publication-title is-size-1-mobile" style="font-size: 7.0rem;">
+                    <!-- Data is better when universally sharable -->
+                     Humanoid Data is Better
+                     <br>
+                     when Universally Sharable
+                </h1>
+                <!-- <h2 class="subtitle"></h2> -->
+            </div>
+        </div>
+    </section>
+
+    <div style="height: 100vh;"></div>
+
+    <section class="section is-small" id="overview">
+        <div class="container is-max-desktop">
+            <div class="columns is-centered">
+                <div class="column is-four-fifths has-text-justified is-hidden-mobile">
+                    <h2 class="subtitle ">
+                        Through <a href="https://yanjieze.com/TWIST">TWIST</a> & <a href="https://yanjieze.com/TWIST2">TWIST2</a>, we have built the most effective & holistic data collection system for humanoid robots.
+                        <br>
+                        Now we are towards scaling up humanoid whole-body loco-manipulation data.
+                    </h2>
+                    <!-- <h2 class="subtitle">
+                        <strong>The best part?</strong>
+                        With just a GoPro and a 3D printed gripper, any new robot platform can get up and running with
+                        UMI policies without any robot-specific data collection!
+                    </h2> -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Dataset Principles Section -->
+    <section class="section has-text-centered" id="principles">
+        <div class="container content box has-text-justified">
+            <div class="columns is-centered">
+                <div class="column is-four-fifths p-6">
+                    <h2>TWIST Data Principles</h2>
+                    <h3>📈 No dataset is too small; small data adds up.</h3>
+                    <p>
+                        Even a simple, single-task dataset with 50 demonstrations is valuable. As long as you're happy
+                        to
+                        share it, we are happy to list it here.
+                        Every bit of data contributes to the community's collective knowledge.
+                    </p>
+
+                    <h3> 🔧 Standardized (and affordable) hardware makes faster progress.</h3>
+                    <p>
+                        We have standardized the hardware (Unitree G1 + Unitree Dex31 Hand + <a href="https://yanjieze.com/TWIST2">TWIST2 Neck</a>) for unified and scalable data collection.
+
+                        We believe in single robot, maximum performance, instead of cross-embodiment transfer with moderate performance.
+                    </p>
+
+                    <h3>🤖 Unified interface enables scalable humanoid policy learning.</h3>
+                    <p>
+                        We have standardized the state/action format for humanoid policy learning.
+                        The state/action are represented as {base xy vel, base z, base roll pitch, base yaw vel, joint positions of body, hand, neck}.
+                    </p>
+
+                    <!-- <h3>🤝 Any human/humanoid dataset is welcome!</h3>
+                    <p>
+                        As long as we can visualize them properly, we are happy to list them here.
+                        We still believ
+                        There's no strict definition of UMI data. You are encouraged to contribute datasets even if they
+                        don't follow the same hardware or data format.
+                        UMI is a constantly evolving design, and welcome enhancements like new sensor modalities (e.g.,
+                        <a href="https://mani-wav.github.io/">ManiWav</a>),
+                        finger designs, or cameras (e.g., <a href="https://fastumi.com/">fastUMI</a>).
+                        Even if your data is not directly transferable to the current UMI setup, it can still be useful
+                        for
+                        pretraining or other creative applications.
+                        If it can benefit the robot learning community, it's worth listing!
+                    </p> -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visualizer Section -->
+    <section class="section" id="visualizer">
+        <div class="container">
+            <h2 class="title has-text-centered">Data Visualizer</h2>
+            <p class="has-text-centered">
+                Browse and filter TWIST data interactively. Hover over videos and click the text to access Hugging Face links.
+            </p>
+            
+            <div id="visualizer-container" style="margin-top: 2rem;">
+                <!-- Visualizer content will be loaded here -->
+                <iframe 
+                    src="twist-data-visualizer/index.html" 
+                    style="width: 100%; min-height: 90vh; border: none;"
+                    title="TWIST Data Visualizer">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dataset Table Section -->
+    <section class="section" id="datasets">
+        <div class="container">
+            <h2 class="title has-text-centered">Datasets</h2>
+
+            <div class="table-container">
+                <table class="table is-striped is-hoverable is-fullwidth">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 200px;">Project Name</th>
+                            <th>Contact</th>
+                            <th style="min-width: 200px;">Task</th>
+                            <th style="min-width: 100px;">Data Links</th>
+                            <th>Obs</th>
+                            <th>Actions</th>
+                            <th style="min-width: 100px;"># Demos</th>
+                            <th>License</th>
+                            <th style="max-width: 600px;">Notes</th>
+                            <th style="max-width: 400px;">Citation</th> <!-- Set max width for citation -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    
+
+
+
+    <!-- Listing Your Data Section -->
+    <section class="section" id="list-your-data">
+        <div class="container">
+            <h2 class="title is-3">📋 Listing Your Data</h2>
+
+            <div class="content">
+                <p>If you would like your data to be listed here, please provide the following information:</p>
+                <ul>
+                    <li><strong>Project:</strong> The name of the project and link to the project website for additional
+                        context.</li>
+                    <li><strong>License:</strong> The licensing terms under which the data is distributed (e.g.,
+                        MIT, GPL, CC BY 4.0).</li>
+                    <li><strong>Citation:</strong> Information on how to properly cite the dataset if used.</li>
+                    <li><strong>Contact person:</strong> The name and email of the individual responsible for the
+                        dataset.</li>
+                    <li><strong>Tasks</strong>:
+                        <ul>
+                            <li><strong>Metadata:</strong> This includes the task name, the observations (e.g., Image,
+                                Proprio, Audio, Bimanual), and the actions (e.g., 6 DoF End Effector, Parallel Gripper,
+                                Bimanual).</li>
+                            <li><strong>Link to Data:</strong> A direct link to where each of the data formats
+                                can be accessed. For instance, the link for MP4 might be a Zarr link, while the
+                                link for
+                                a Zarr file might be hosted on the project's webserver. If you're unsure of which data
+                                format to use,
+                                consider
+                                using/extending the <a href="#data-format">TWIST data format</a>.</li>
+                            <li><strong>Number of demonstrations:</strong> The number of demonstrations in the dataset.
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <p>Please send this information to <a href="mailto:yanjieze@stanford.edu">yanjieze@stanford.edu</a> for review
+                    and
+                    inclusion in our listing.</p>
+            </div>
+
+            <!-- Disclaimer Callout -->
+            <article class="message is-warning">
+                <div class="message-body">
+                    <strong>Disclaimer:</strong> We only provide a list of references to existing data for researchers
+                    to easily search and find datasets. We do not own or host the datasets listed here. For questions
+                    about specific datasets, please reach out to the project owners directly.
+                </div>
+            </article>
+        </div>
+    </section>
+
+
+
+    <!-- Data Format Panel -->
+    <section class="section" id="data-format">
+        <div class="container content">
+
+            <h2 id="-dataset-format">📚 TWIST Data Format</h2>
+            <p>We save data (image, state, action). The img is directly saved as .png files. The state and action are saved as .json files.</p>
+            <p>The file structure of a task is as follows:</p>
+            <pre><code class="lang-python">
+TASK_NAME/
+    episode_0000/
+        rgb/
+           000000.png
+           000001.png
+           ...
+        data.json
+    episode_0001/
+        rgb/
+           000000.png
+           000001.png
+           ...
+        data.json
+    ...
+</code></pre>
+            <p>The data.json file has content like this:</p>
+            <pre><code class="lang-json">{
+  "info": {
+    "version": "1.0.0",
+    "date": "2025-10-24",
+    "author": "YanjieZe",
+    "image": {
+      "width": 1280,
+      "height": 360,
+      "fps": 30
+    }
+  },
+  "text": {
+    "goal": "humanoid do something",
+    "desc": "filtered and segmented teleop data",
+    "steps": "filtered based on visibility criteria and segmented into valid sequences"
+  },
+  "data": [
+    {
+      "idx": 0,
+      "rgb": "rgb/000000.jpg",
+      "state_body": [0.0, 0.0, 0.7, ...],
+      "state_hand_left": [0.0, 0.1, 0.174, ...],
+      "state_hand_right": [0.0, 0.0, 0.0, ...],
+      "state_neck": [0.0, 0.0],
+      "action_body": [0.0008, -0.019, 0.642, ...],
+      "action_hand_left": [0.0, 0.1, 0.174, ...],
+      "action_hand_right": [0.0, 0.0, 0.0, ...],
+      "action_neck": [-0.218, -0.231]
+    }
+  ]
+}</code></pre>
+            <p>Each frame contains:</p>
+            <ul>
+                <li><strong>idx</strong>: Frame index</li>
+                <li><strong>rgb</strong>: Path to RGB image</li>
+                <li><strong>state_body</strong>: 35-dim body state (base position/rotation + joint positions)</li>
+                <li><strong>state_hand_left/right</strong>: 7-dim hand joint states</li>
+                <li><strong>state_neck</strong>: 2-dim neck joint states</li>
+                <li><strong>action_*</strong>: Corresponding action values for control</li>
+            </ul>
+
+    </section>
+
+
+
+    <!-- Contact Section -->
+    <section class="section has-background-light" id="contact">
+        <div class="container">
+            <div class="content has-text-centered">
+                <h3 class="title is-4">Contact</h3>
+                <p>
+                    For questions or to have your dataset listed on this website, please reach out to
+                    <a href="https://yanjieze.com" target="_blank">Yanjie Ze</a>.
+                </p>
+                <p>
+                    Website modified from <a href="https://umi-data.github.io/">UMI Data</a>. Thanks to the UMI team for the inspiration.
+                </p>
+                <p>Data visualizer modified from <a href="https://droid-dataset.github.io/visualizer">DROID</a>.</p>
+            </div>
+        </div>
+    </section>
+
+</body>
+
+<footer>
+    <script>// JavaScript to handle tab switching
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.panel-tabs a');
+            const contents = document.querySelectorAll('.panel-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs
+                    tabs.forEach(item => item.classList.remove('is-active'));
+                    // Hide all content sections
+                    contents.forEach(content => content.classList.add('is-hidden'));
+
+                    // Add active class to clicked tab
+                    tab.classList.add('is-active');
+
+                    // Show the corresponding content
+                    const tabContent = document.getElementById(`${tab.dataset.tab}-content`);
+                    tabContent.classList.remove('is-hidden');
+                });
+            });
+        });
+    </script>
+</footer>
+
+</html>
